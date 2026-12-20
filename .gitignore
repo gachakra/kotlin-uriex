@@ -1,0 +1,19 @@
+# Gradle and Kotlin
+/.gradle/
+/.kotlin/
+/build/
+
+# Local development
+/.idea/
+*.iml
+/.vscode/
+.DS_Store
+Thumbs.db
+/local.properties
+
+# Credentials and local configuration
+.env
+.env.*
+*.jks
+*.keystore
+*.pem
