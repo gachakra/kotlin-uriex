@@ -1,0 +1,44 @@
+25.0.5.1+2-LTS / Eclipse Adoptium
+input="HTTPS://Reader@Example.COM:00443/Orders?flag#" | native="HTTPS://Reader@Example.COM:00443/Orders?flag#" | scheme="HTTPS" | authority="Reader@Example.COM:00443" | host="Example.COM" | port=443 | user="Reader" | path="/Orders" | query="flag" | fragment="" | opaque=false
+input="https://example.com:" | native="https://example.com:" | scheme="https" | authority="example.com:" | host="example.com" | port=-1 | user=<absent> | path="" | query=<absent> | fragment=<absent> | opaque=false
+input="https://example.com:0" | native="https://example.com:0" | scheme="https" | authority="example.com:0" | host="example.com" | port=0 | user=<absent> | path="" | query=<absent> | fragment=<absent> | opaque=false
+input="https://example.com:65536" | native="https://example.com:65536" | scheme="https" | authority="example.com:65536" | host="example.com" | port=65536 | user=<absent> | path="" | query=<absent> | fragment=<absent> | opaque=false
+input="https://example.com:2147483648" | native="https://example.com:2147483648" | scheme="https" | authority="example.com:2147483648" | host=<absent> | port=-1 | user=<absent> | path="" | query=<absent> | fragment=<absent> | opaque=false
+input="https://example.com:000000000000000443" | native="https://example.com:000000000000000443" | scheme="https" | authority="example.com:000000000000000443" | host="example.com" | port=443 | user=<absent> | path="" | query=<absent> | fragment=<absent> | opaque=false
+input="https://[2001:0DB8::1]:00443/" | native="https://[2001:0DB8::1]:00443/" | scheme="https" | authority="[2001:0DB8::1]:00443" | host="[2001:0DB8::1]" | port=443 | user=<absent> | path="/" | query=<absent> | fragment=<absent> | opaque=false
+input="https://[v1.a]/" | rejected=URISyntaxException
+input="https://exa%6Dple.com/" | native="https://exa%6Dple.com/" | scheme="https" | authority="exa%6Dple.com" | host=<absent> | port=-1 | user=<absent> | path="/" | query=<absent> | fragment=<absent> | opaque=false
+input="https://\u4F8B.example/" | native="https://\u4F8B.example/" | scheme="https" | authority="\u4F8B.example" | host=<absent> | port=-1 | user=<absent> | path="/" | query=<absent> | fragment=<absent> | opaque=false
+input="https://_service.example/" | native="https://_service.example/" | scheme="https" | authority="_service.example" | host=<absent> | port=-1 | user=<absent> | path="/" | query=<absent> | fragment=<absent> | opaque=false
+input="http:foo" | native="http:foo" | scheme="http" | authority=<absent> | host=<absent> | port=-1 | user=<absent> | path=<absent> | query=<absent> | fragment=<absent> | opaque=true
+input="//example.com/a" | native="//example.com/a" | scheme=<absent> | authority="example.com" | host="example.com" | port=-1 | user=<absent> | path="/a" | query=<absent> | fragment=<absent> | opaque=false
+input="/a" | native="/a" | scheme=<absent> | authority=<absent> | host=<absent> | port=-1 | user=<absent> | path="/a" | query=<absent> | fragment=<absent> | opaque=false
+input="a:b" | native="a:b" | scheme="a" | authority=<absent> | host=<absent> | port=-1 | user=<absent> | path=<absent> | query=<absent> | fragment=<absent> | opaque=true
+input="?" | native="?" | scheme=<absent> | authority=<absent> | host=<absent> | port=-1 | user=<absent> | path="" | query="" | fragment=<absent> | opaque=false
+input="#" | native="#" | scheme=<absent> | authority=<absent> | host=<absent> | port=-1 | user=<absent> | path="" | query=<absent> | fragment="" | opaque=false
+input="" | native="" | scheme=<absent> | authority=<absent> | host=<absent> | port=-1 | user=<absent> | path="" | query=<absent> | fragment=<absent> | opaque=false
+input="https://example.com?" | native="https://example.com?" | scheme="https" | authority="example.com" | host="example.com" | port=-1 | user=<absent> | path="" | query="" | fragment=<absent> | opaque=false
+input="/a//../b" | native="/a//../b" | scheme=<absent> | authority=<absent> | host=<absent> | port=-1 | user=<absent> | path="/a//../b" | query=<absent> | fragment=<absent> | opaque=false
+input="/a/%2e%2e/b" | native="/a/%2e%2e/b" | scheme=<absent> | authority=<absent> | host=<absent> | port=-1 | user=<absent> | path="/a/%2e%2e/b" | query=<absent> | fragment=<absent> | opaque=false
+input="/a//b/" | native="/a//b/" | scheme=<absent> | authority=<absent> | host=<absent> | port=-1 | user=<absent> | path="/a//b/" | query=<absent> | fragment=<absent> | opaque=false
+input="/a%2Fb" | native="/a%2Fb" | scheme=<absent> | authority=<absent> | host=<absent> | port=-1 | user=<absent> | path="/a%2Fb" | query=<absent> | fragment=<absent> | opaque=false
+input="?x=a+b&y=%FF&z=%00" | native="?x=a+b&y=%FF&z=%00" | scheme=<absent> | authority=<absent> | host=<absent> | port=-1 | user=<absent> | path="" | query="x=a+b&y=%FF&z=%00" | fragment=<absent> | opaque=false
+input="?x=%FE" | native="?x=%FE" | scheme=<absent> | authority=<absent> | host=<absent> | port=-1 | user=<absent> | path="" | query="x=%FE" | fragment=<absent> | opaque=false
+input="http:///a" | native="http:///a" | scheme="http" | authority=<absent> | host=<absent> | port=-1 | user=<absent> | path="/a" | query=<absent> | fragment=<absent> | opaque=false
+input="//" | rejected=URISyntaxException
+input="///a" | native="///a" | scheme=<absent> | authority=<absent> | host=<absent> | port=-1 | user=<absent> | path="/a" | query=<absent> | fragment=<absent> | opaque=false
+input="/a?b#c" | native="/a?b#c" | scheme=<absent> | authority=<absent> | host=<absent> | port=-1 | user=<absent> | path="/a" | query="b" | fragment="c" | opaque=false
+input="/a\u0000" | rejected=URISyntaxException
+input="/%GG" | rejected=URISyntaxException
+input="/%2" | rejected=URISyntaxException
+input="/a b" | rejected=URISyntaxException
+input="/\uD800" | native="/\uD800" | scheme=<absent> | authority=<absent> | host=<absent> | port=-1 | user=<absent> | path="/\uD800" | query=<absent> | fragment=<absent> | opaque=false
+input="/\u00E9" | native="/\u00E9" | scheme=<absent> | authority=<absent> | host=<absent> | port=-1 | user=<absent> | path="/\u00E9" | query=<absent> | fragment=<absent> | opaque=false
+resolve "?new=1" -> https://example.com/a/?new=1
+resolve "" -> https://example.com/a/
+resolve "#top" -> https://example.com/a/b?old=1#top
+resolve "../c" -> https://example.com/c
+normalize /a//../b -> /b
+raw equality -> true
+component constructor -> https://example.com/a%252Fb?x=%25FF
+invalid octets equal as decoded text -> true
