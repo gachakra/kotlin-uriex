@@ -87,6 +87,26 @@ internal object RawSyntax {
         }
     }
 
+    /** Decode only ASCII unreserved octets; uppercase all other percent triplets. */
+    fun normalizePercentEncoding(raw: String): String = buildString {
+        var i = 0
+        while (i < raw.length) {
+            if (raw[i] == '%') {
+                val octet = hex(raw[i + 1]) * 16 + hex(raw[i + 2])
+                if (octet.toChar() in UNRESERVED) {
+                    append(octet.toChar())
+                } else {
+                    append('%')
+                    append(HEX[octet ushr 4])
+                    append(HEX[octet and 15])
+                }
+                i += 3
+            } else {
+                append(raw[i++])
+            }
+        }
+    }
+
     fun lowerHost(raw: String): String = buildString {
         var i = 0
         while (i < raw.length) {

@@ -5,6 +5,9 @@ import dev.notonza.uriex.composition.HttpUriComposition
 import dev.notonza.uriex.internal.HttpUriParser
 import dev.notonza.uriex.internal.RawComponents
 import dev.notonza.uriex.internal.RawSyntax
+import dev.notonza.uriex.internal.RawUriOperations
+import dev.notonza.uriex.option.TrailingSlashComparison
+import dev.notonza.uriex.option.UriSlash
 import dev.notonza.uriex.policy.HttpUriPolicies
 import dev.notonza.uriex.policy.RepeatedPathSlashes
 import dev.notonza.uriex.policy.SchemeAndHostCase
@@ -134,6 +137,26 @@ public class HttpUri private constructor(
         return HttpUri(projected, policies)
     }
 
+    /**
+     * Render transient slash options. The returned string need not itself be an equivalent URI.
+     * All applicability decisions use the original structure.
+     */
+    public fun value(
+        with: Set<UriSlash> = emptySet(),
+        without: Set<UriSlash> = emptySet(),
+    ): String = RawUriOperations.represent(raw, with, without)
+
+    /** Explicit HTTP URI normalization, independent of maintained policies. */
+    public fun normalize(): HttpUri = finish(RawUriOperations.normalize(raw), policies)
+
+    /** Resolve against this absolute base, retaining the receiver's policies. */
+    public fun resolve(reference: HttpUri): HttpUri =
+        finish(RawUriOperations.resolve(raw, reference.raw), policies)
+
+    /** Resolve this reference against an absolute base, retaining this reference's policies. */
+    public fun resolveAgainst(base: HttpUri): HttpUri =
+        finish(RawUriOperations.resolve(base.raw, raw), policies)
+
     public fun equalsOnly(other: HttpUri, vararg components: HttpUriComponent): Boolean =
         equalsOnly(other, components.toSet())
 
@@ -145,6 +168,39 @@ public class HttpUri private constructor(
 
     public fun equalsExcept(other: HttpUri, components: Set<HttpUriComponent>): Boolean =
         equalsOnly(other, HttpUriComponent.entries.toSet() - components)
+
+    public fun equalsWith(other: HttpUri, comparison: TrailingSlashComparison): Boolean =
+        equalsOnlyWith(other, comparison, HttpUriComponent.entries.toSet())
+
+    public fun equalsOnlyWith(
+        other: HttpUri,
+        comparison: TrailingSlashComparison,
+        vararg components: HttpUriComponent,
+    ): Boolean = equalsOnlyWith(other, comparison, components.toSet())
+
+    public fun equalsOnlyWith(
+        other: HttpUri,
+        comparison: TrailingSlashComparison,
+        components: Set<HttpUriComponent>,
+    ): Boolean = components.all {
+        if (it == HttpUriComponent.Path && comparison == TrailingSlashComparison.Ignore) {
+            uriPath.withoutTrailingSlash() == other.uriPath.withoutTrailingSlash()
+        } else {
+            component(it) == other.component(it)
+        }
+    }
+
+    public fun equalsExceptWith(
+        other: HttpUri,
+        comparison: TrailingSlashComparison,
+        vararg components: HttpUriComponent,
+    ): Boolean = equalsExceptWith(other, comparison, components.toSet())
+
+    public fun equalsExceptWith(
+        other: HttpUri,
+        comparison: TrailingSlashComparison,
+        components: Set<HttpUriComponent>,
+    ): Boolean = equalsOnlyWith(other, comparison, HttpUriComponent.entries.toSet() - components)
 
     public fun equalsIncludingPolicies(other: HttpUri): Boolean = this == other && policies == other.policies
 
