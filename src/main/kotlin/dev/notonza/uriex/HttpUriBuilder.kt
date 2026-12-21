@@ -11,6 +11,7 @@ public class HttpUriBuilder internal constructor(
     public fun scheme(scheme: String?): HttpUriBuilder = apply { raw = raw.copy(scheme = scheme) }
     public fun userInfo(userInfo: String?): HttpUriBuilder = apply { raw = raw.copy(userInfo = userInfo) }
     public fun host(host: String?): HttpUriBuilder = apply { raw = raw.copy(host = host) }
+    public fun port(port: Int?): HttpUriBuilder = rawPort(port?.toString())
     public fun rawPort(port: String?): HttpUriBuilder = apply { raw = raw.copy(port = port) }
     public fun path(path: String): HttpUriBuilder = apply { raw = raw.copy(path = path) }
     public fun path(path: UriPath): HttpUriBuilder = path(path.value)

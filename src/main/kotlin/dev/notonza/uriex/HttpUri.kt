@@ -21,6 +21,12 @@ public class HttpUri private constructor(
     private val raw: RawComponents,
     public val policies: HttpUriPolicies,
 ) {
+    init {
+        require(raw.port.isNullOrEmpty() || raw.port.toIntOrNull() != null) {
+            "URI port exceeds the supported integer range."
+        }
+    }
+
     public val value: String get() = raw.render()
 
     public val scheme:   String? get() = raw.scheme
@@ -30,6 +36,16 @@ public class HttpUri private constructor(
     public val path:     String  get() = raw.path
     public val query:    String? get() = raw.query
     public val fragment: String? get() = raw.fragment
+
+    /** Explicit numeric port; absent and present-empty fields have no numeric value. */
+    public val port: Int? get() = rawPort?.takeIf { it.isNotEmpty() }?.toInt()
+
+    /** Explicit numeric port, otherwise the default of an explicit HTTP(S) scheme. */
+    public val effectivePort: Int? get() = port ?: when {
+        isHttp  -> 80
+        isHttps -> 443
+        else    -> null
+    }
 
     public val uriPath: UriPath get() = UriPath.parse(path)
     public val uriQuery: UriQuery? get() = query?.let(UriQuery::parse)
@@ -74,6 +90,8 @@ public class HttpUri private constructor(
     public fun withScheme(scheme: String?): HttpUri = construct(raw.copy(scheme = scheme), policies)
     public fun withUserInfo(userInfo: String?): HttpUri = construct(raw.copy(userInfo = userInfo), policies)
     public fun withHost(host: String?): HttpUri = construct(raw.copy(host = host), policies)
+    /** Replace with canonical decimal spelling; null removes the field. */
+    public fun withPort(port: Int?): HttpUri = withRawPort(port?.toString())
     public fun withRawPort(port: String?): HttpUri = construct(raw.copy(port = port), policies)
     public fun withPath(path: String): HttpUri = construct(raw.copy(path = path), policies)
     public fun withPath(path: UriPath): HttpUri = withPath(path.value)
