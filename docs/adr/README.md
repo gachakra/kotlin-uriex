@@ -4,3 +4,4 @@
 | --- | --- | --- |
 | [0001](0001-kotlin-jvm-project-foundation.md) | Kotlin JVM Project Foundation | Accepted |
 | [0002](0002-component-values-and-percent-octets.md) | Component values and percent octets | Proposed |
+| [0003](0003-raw-components-and-checked-http-uri-parser.md) | Raw components and checked HTTP URI parsing | Accepted |
