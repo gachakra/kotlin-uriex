@@ -68,6 +68,46 @@ class UriPathTest {
         assertEquals(UriPath.parse("/"), UriPath.parse("/a").parent())
     }
 
+    @Test fun `strict lexical ancestry matches the parent chain across raw paths`() {
+        val segments = listOf("", "a", "ab", "%2F", "%2f", ".", "..")
+        val paths = buildSet {
+            add(UriPath.parse(""))
+            add(UriPath.parse("/"))
+            for (first in segments) {
+                for (second in segments) {
+                    for (third in segments) {
+                        val raw = "$first/$second/$third"
+                        add(UriPath.parse(raw))
+                        add(UriPath.parse("/$raw"))
+                    }
+                }
+            }
+            for (segment in segments) {
+                add(UriPath.parse(segment))
+                add(UriPath.parse("/$segment"))
+            }
+        }
+
+        for (path in paths) {
+            val ancestors = generateSequence(path.parent()) { it.parent() }.toSet()
+            for (candidate in paths) {
+                val expected = candidate in ancestors
+                assertEquals(expected, candidate.isAncestorOf(path), "$candidate -> $path")
+                assertEquals(expected, path.isDescendantOf(candidate), "$path <- $candidate")
+            }
+        }
+    }
+
+    @Test fun `deep hierarchy needs only the raw prefix and a slash boundary`() {
+        val deep = UriPath.parse("/a" + "/b".repeat(65_536))
+        assertTrue(UriPath.parse("/").isAncestorOf(deep))
+        assertTrue(UriPath.parse("/a").isAncestorOf(deep))
+        assertFalse(UriPath.parse("/ab").isAncestorOf(deep))
+        assertFalse(UriPath.parse("/a/").isAncestorOf(deep))
+        assertFalse(UriPath.parse("a").isAncestorOf(deep))
+        assertFalse(deep.isAncestorOf(deep))
+    }
+
     @Test fun `byte values preserve arbitrary octets and are immutable`() {
         val bytes = byteArrayOf(-1, 0)
         val immutable = UriBytes.of(bytes)
