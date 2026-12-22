@@ -52,7 +52,7 @@ If the current client/session cannot change its title, or an attempt fails, repo
 - Normal review requests for a specified PR include publication of the review outcome, even with no findings; consultation-only and no-post requests do not. Follow the authorized publication route and verify the resulting GitHub submission.
 - Report actionable findings and distinguish defects, suggestions and unresolved questions. Do not claim approval of unreviewed changes or scope.
 - Do not implement fixes, commit, push, change branches, merge or release as the independent reviewer. Technical review and maintainer authorization to merge are distinct.
-- Read [Independent Review Guidelines](docs/agent/review.md) for verification and reporting, and [GitHub Operations](docs/agent/github-operations.md) before publishing a review or comment. Maintainer-authorized personal-account COMMENT publication is available; the dedicated Reviewer GitHub App route is pending explicit repository-specific activation. Use it before activation only for separately authorized validation. Follow the publication policy there. Formal verdicts remain disabled.
+- Read [Independent Review Guidelines](docs/agent/review.md) for verification and reporting, and [GitHub Operations](docs/agent/github-operations.md) before publishing a review or comment. Maintainer-authorized personal-account COMMENT publication and the dedicated Reviewer GitHub App COMMENT route are both available. The App route is optional; respect the maintainer's selected identity and follow the authorized publication policy there. Formal verdicts remain disabled.
 
 ## Security and Privacy
 
