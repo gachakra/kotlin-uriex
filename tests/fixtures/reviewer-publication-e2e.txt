@@ -2,3 +2,4 @@ Synthetic fixture only.
 New value.
 Second new value.
 Stable tail.
+Later synthetic change.
