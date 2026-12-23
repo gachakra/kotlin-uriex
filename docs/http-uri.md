@@ -48,3 +48,20 @@ val uri = HttpUri.fromComponents(
 Change selected policies with `uri.policies.copy(...)` and `uri.withPolicies(...)`. Preserve does not restore erased spelling. A policy choice does not establish transport safety. Raw equality and hashCode compare only the current fields; `equalsIncludingPolicies` compares fields and retained settings.
 
 `replaceFrom` transfers selected fields including absence; `overlay` transfers only present fields. Both apply the receiver's settings after checking the combined candidate. The mutable builder permits temporarily incomplete candidates but never produces an unchecked value.
+
+## Explicit operations
+
+~~~kotlin
+val base = HttpUri.parse("HTTPS://Example.COM:00443/a/b?old")
+val resolved = base.resolve(HttpUri.parse("?new"))
+// HTTPS://Example.COM:00443/a/b?new
+
+val normalized = resolved.normalize()
+// https://example.com/a/b?new
+
+val display = HttpUri.parse("//example.com/orders///?")
+    .value(without = setOf(UriSlash.AuthorityPrefix, UriSlash.Trailing))
+// example.com/orders?
+~~~
+
+Resolution selects and merges raw components according to RFC 3986, then applies the receiver's policies. Normalization explicitly changes spelling. Representation returns text only and may not be an equivalent URI. None changes the receiver.
