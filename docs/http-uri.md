@@ -1,0 +1,50 @@
+# HTTP URI values
+
+A completed HTTP URI preserves its current raw spelling and component roles. Relative references are supported; absolute references require an HTTP(S) scheme and a nonempty host.
+
+~~~kotlin
+val uri = HttpUri.parse("HTTPS://Reader@Example.COM:00443/Orders?flag#")
+val origin = uri.compose(HttpUriComposition.Origin)
+// HTTPS://Example.COM:00443
+
+val result = uri
+    .withPath(uri.uriPath.appendSegment("a/b"))
+    .withQuery(uri.uriQuery!!.appendData("name", "a+b"))
+// HTTPS://Reader@Example.COM:00443/Orders/a%2Fb?flag&name=a%2Bb#
+~~~
+
+## Constructing with component values
+
+~~~kotlin
+val path = UriPath.fromSegments(listOf("catalog", "books"))
+val query = UriQuery.fromPairs(listOf(QueryField("includeArchived", null)))
+val uri = HttpUri.fromComponents(
+    scheme = "https",
+    host = "example.com",
+    path = path,
+    query = query,
+)
+// https://example.com/catalog/books?includeArchived
+
+val next = uri.toBuilder().host("preview.example.com").rawPort("08443").build()
+~~~
+
+An empty optional field (such as query in "/?") is not absent. An empty path is always a string. Selection retains absent values under selected keys; composition retains only the requested roles and validates the resulting URI.
+
+## Policies
+
+~~~kotlin
+val policies = HttpUriPolicies(
+    whenRelativePathWithHost = WhenRelativePathWithHost.ToAbsoluteRemovingDots,
+    schemeAndHostCase = SchemeAndHostCase.LowerCase,
+    repeatedPathSlashes = RepeatedPathSlashes.Collapse,
+)
+val uri = HttpUri.fromComponents(
+    scheme = "HTTPS", host = "Example.COM", path = "a//../b", policies = policies,
+)
+// https://example.com/a/b
+~~~
+
+Change selected policies with `uri.policies.copy(...)` and `uri.withPolicies(...)`. Preserve does not restore erased spelling. A policy choice does not establish transport safety. Raw equality and hashCode compare only the current fields; `equalsIncludingPolicies` compares fields and retained settings.
+
+`replaceFrom` transfers selected fields including absence; `overlay` transfers only present fields. Both apply the receiver's settings after checking the combined candidate. The mutable builder permits temporarily incomplete candidates but never produces an unchecked value.
