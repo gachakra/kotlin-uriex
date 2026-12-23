@@ -1,6 +1,10 @@
 package dev.notonza.uriex.internal
 
-/** Internal candidate tuple; only checked construction can establish a valid HttpUri. */
+/**
+ * Carries seven raw fields through parsing, editing and projection.
+ * A builder can temporarily hold an incomplete combination. The path always has a string
+ * value, while `null` marks an absent optional field. [checked] verifies the combined roles.
+ */
 internal data class RawComponents(
     val scheme:   String? = null,
     val userInfo: String? = null,
@@ -11,6 +15,12 @@ internal data class RawComponents(
     val fragment: String? = null,
 ) {
 
+    /**
+     * Writes delimiters for present fields, including empty ones. User information and port
+     * appear only when a host is present. [checked] catches any resulting field loss.
+     * The [path] and [authorityPrefix] overrides support temporary display changes. Rendering alone
+     * does not validate this candidate.
+     */
     fun render(path: String = this.path, authorityPrefix: Boolean = true): String = buildString {
         scheme?.let { append(it).append(':') }
         host?.let {
@@ -24,7 +34,13 @@ internal data class RawComponents(
         fragment?.let { append('#').append(it) }
     }
 
-    /** A valid rendering alone is insufficient: each intended role must survive parsing. */
+    /**
+     * Renders and reparses the candidate, requiring all seven raw fields to survive unchanged.
+     * For example, a hostless path of `//shop` parses as an authority, so checking syntax alone
+     * would lose the intended path. Numeric port bounds are checked when building the final URI.
+     *
+     * @throws IllegalArgumentException if parsing fails or a field changes its role or spelling.
+     */
     fun checked(): RawComponents {
         require(HttpUriParser.parse(render()) == this) {
             "URI components do not preserve their intended structure."

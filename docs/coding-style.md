@@ -78,6 +78,14 @@ public fun appendSegment(segment: String): UriPath = appendSegment(UriBytes.from
 
 Keep KDoc attached to its declaration. Use class-level `@property` entries for compact groups of related getters. Document a property directly when its behavior deserves a separate explanation. Private helpers need an example only when it clarifies a non-obvious rule.
 
+## Internal implementation notes
+
+Write concise English KDoc for internal types and functions, including members of internal types. Tell a reviewer what the caller has already checked, what this step preserves or changes, and which checks still belong to the caller. Explain any ordering constraint that would be easy to break during a refactor.
+
+For example, `RawSyntax.decode` assumes valid percent triplets. Splitting query fields before decoding keeps `%26` inside a value. A note about this precondition is more useful than a description of the loop.
+
+For private helpers, explain non-obvious invariants close to the code. Use a short input and result when useful. Internal helpers do not need the full public example format.
+
 ## Editor support
 
 [.editorconfig](../.editorconfig) supplies indentation, line endings and selected IntelliJ Kotlin settings. The choice of an opening blank line depends on the body. Check that choice and hand-aligned columns in the diff after reformatting. Limit formatting to the intended changes.

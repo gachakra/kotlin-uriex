@@ -351,11 +351,19 @@ public class UriPath private constructor(public val value: String) {
             return parse((if (absolute) "/" else "") + snapshot.joinToString("/"))
         }
 
+        /**
+         * Rejects empty data because joining an empty path would add no segment.
+         * Escaping the bytes keeps a slash inside the segment.
+         */
         private fun encodeSegment(segment: UriBytes): String {
             require(segment.size > 0) { "Segment data must be nonempty." }
             return RawSyntax.encode(segment.toByteArray())
         }
 
+        /**
+         * Shares exactly one slash at the boundary of two nonempty paths. Extra slashes on either
+         * side keep their empty segments. Joining `/a//` and `//b` therefore yields `/a///b`.
+         */
         private fun join(left: String, right: String): String = when {
             left.isEmpty() || right.isEmpty()           -> left + right
             left.endsWith('/') && right.startsWith('/') -> left + right.drop(1)

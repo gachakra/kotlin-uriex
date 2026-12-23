@@ -485,6 +485,11 @@ public class HttpUri private constructor(
     public fun overlayExcept(donor: HttpUri, components: Set<HttpUriComponent>): HttpUri =
         overlayOnly(donor, HttpUriComponent.entries.toSet() - components)
 
+    /**
+     * Collects donor fields before validating the combined candidate so related fields can change
+     * together. With [presentOnly], skip absent fields and the empty path. Empty optional fields
+     * still overwrite the receiver. The receiver supplies the policies for the final construction.
+     */
     private fun transfer(donor: HttpUri, selection: Set<HttpUriComponent>, presentOnly: Boolean): HttpUri {
         var candidate = raw
         for (component in HttpUriComponent.entries) {
@@ -875,6 +880,16 @@ public class HttpUri private constructor(
             policies: HttpUriPolicies = HttpUriPolicies(),
         ): HttpUri = fromComponents(scheme, userInfo, host, rawPort, path.value, query.value, fragment, policies)
 
+        /**
+         * Assembles fields from factories, builder edits and replacements. Only a nonempty relative
+         * path paired with a host needs a provisional leading slash for the structural check.
+         * Validate that candidate before the path policy can remove dot segments. Otherwise a path
+         * such as `x%/../a` could lose its malformed escape before validation.
+         * Parsing and exact projection have their own entry points and never apply this rooting rule.
+         *
+         * @throws IllegalArgumentException if a field is invalid, the port overflows or a policy
+         *     rejects the path.
+         */
         internal fun construct(raw: RawComponents, policies: HttpUriPolicies): HttpUri {
 
             val needsRoot = !raw.host.isNullOrEmpty() && raw.path.isNotEmpty() && !raw.path.startsWith('/')
@@ -889,7 +904,10 @@ public class HttpUri private constructor(
             return finish(intended, policies)
         }
 
-        /** Check before and after maintained policies; never repair or reinterpret a candidate. */
+        /**
+         * Checks the intended roles before applying maintained policies and checks again if they
+         * change the fields. The constructor then enforces the numeric port bound.
+         */
         private fun finish(raw: RawComponents, policies: HttpUriPolicies): HttpUri {
             raw.checked()
             val maintained = maintain(raw, policies)
@@ -897,6 +915,10 @@ public class HttpUri private constructor(
             return HttpUri(maintained, policies)
         }
 
+        /**
+         * Applies only the persistent case and repeated-slash rules. The relative-path policy
+         * belongs to [construct]. Exact composition also uses this result to detect a required change.
+         */
         private fun maintain(raw: RawComponents, policies: HttpUriPolicies): RawComponents {
             var result = raw
             if (policies.schemeAndHostCase == SchemeAndHostCase.LowerCase) {
@@ -910,6 +932,7 @@ public class HttpUri private constructor(
     }
 }
 
+/** Reads raw spelling for selection and comparison, including empty or zero-padded ports. */
 private fun RawComponents.component(component: HttpUriComponent): String? = when (component) {
     HttpUriComponent.Scheme   -> scheme
     HttpUriComponent.UserInfo -> userInfo
@@ -920,6 +943,10 @@ private fun RawComponents.component(component: HttpUriComponent): String? = when
     HttpUriComponent.Fragment -> fragment
 }
 
+/**
+ * Stages one field without validating the whole candidate. Only the path requires a string.
+ * This allows several fields to change together before the caller checks their roles.
+ */
 private fun RawComponents.replace(component: HttpUriComponent, value: String?): RawComponents = when (component) {
     HttpUriComponent.Scheme   -> copy(scheme = value)
     HttpUriComponent.UserInfo -> copy(userInfo = value)

@@ -76,6 +76,10 @@ public class UriBytes private constructor(private val bytes: ByteArray) {
          */
         public fun fromUtf8(text: String): UriBytes = UriBytes(RawSyntax.utf8Bytes(text))
 
+        /**
+         * Decodes a validated segment or query field as octets. Defers UTF-8 checks until [UriBytes.utf8]
+         * so callers can still inspect invalid text byte for byte.
+         */
         internal fun decoded(raw: String): UriBytes = UriBytes(RawSyntax.decode(raw))
     }
 }

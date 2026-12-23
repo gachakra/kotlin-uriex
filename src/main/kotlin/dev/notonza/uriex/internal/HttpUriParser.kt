@@ -1,11 +1,20 @@
 package dev.notonza.uriex.internal
 
 /**
- * RFC 3986 ASCII reference syntax restricted to HTTP(S) absolute URIs and relative references.
- * This is lexical validation, not DNS, IRI/IDNA conversion, or network authorization.
+ * Parses ASCII HTTP(S) URIs and scheme-less references without decoding or network access.
+ * Host validation covers syntax only. Callers decide which destinations they trust.
  */
 internal object HttpUriParser {
 
+    /**
+     * Separates the fragment and query before looking for a scheme or authority.
+     * A `?` after `#` belongs to the fragment. A colon after the first path slash stays in the path.
+     * Keeps empty fields distinct from absent ones, including an empty port after a bare colon.
+     * The parser checks port digits here. Completed URIs also require the number to fit an `Int`.
+     *
+     * @throws IllegalArgumentException for invalid fields, unsupported schemes or a missing host
+     *     in an authority.
+     */
     fun parse(raw: String): RawComponents {
 
         val hash = raw.indexOf('#')
@@ -68,6 +77,10 @@ internal object HttpUriParser {
         return RawComponents(scheme, userInfo, host, port, path, query, fragment)
     }
 
+    /**
+     * Checks the text inside host brackets. IPvFuture uses a hexadecimal version and a nonempty
+     * address after the dot. All other bracketed hosts must satisfy the IPv6 grammar.
+     */
     private fun validateLiteral(literal: String) {
         if (literal.startsWith('v', ignoreCase = true)) {
             val dot = literal.indexOf('.')
@@ -80,9 +93,13 @@ internal object HttpUriParser {
         require(isIpv6(literal)) { "Invalid IPv6 literal." }
     }
 
+    /** Limits IPvFuture version digits to the ASCII hexadecimal alphabet. */
     private fun isHex(c: Char): Boolean = c in '0'..'9' || c in 'a'..'f' || c in 'A'..'F'
 
-    /** RFC 3986 IPv6 grammar: eight hextets, optionally compressed, IPv4 only as the final ls32. */
+    /**
+     * Counts 16-bit groups on both sides of at most one `::`.
+     * Compression must stand for at least one group. A final dotted IPv4 address occupies two.
+     */
     private fun isIpv6(value: String): Boolean {
         val compression = value.indexOf("::")
         if (compression >= 0 && value.indexOf("::", compression + 2) >= 0) return false
@@ -104,6 +121,10 @@ internal object HttpUriParser {
         return if (compression < 0) count == 8 else count < 8
     }
 
+    /**
+     * Checks the embedded IPv4 suffix of an IPv6 literal. Each decimal octet must fit 0 through 255
+     * and only zero itself may start with a zero.
+     */
     private fun isIpv4(value: String): Boolean {
         val octets = value.split('.')
         return octets.size == 4 && octets.all {

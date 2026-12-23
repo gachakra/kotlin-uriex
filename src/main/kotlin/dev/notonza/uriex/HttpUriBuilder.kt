@@ -7,6 +7,9 @@ import dev.notonza.uriex.policy.HttpUriPolicies
  * Collects raw fields for an immutable [HttpUri]. Start with [HttpUri.builder] or [HttpUri.toBuilder].
  * Each setter changes this builder and returns it for chaining. Validation and policy conversion
  * are deferred until [build], so intermediate states may be incomplete.
+ *
+ * @constructor Starts with empty fields or an existing URI's fields and policies.
+ *     Setters replace the builder's own state, leaving previously built values unchanged.
  */
 public class HttpUriBuilder internal constructor(
     private var raw:      RawComponents,

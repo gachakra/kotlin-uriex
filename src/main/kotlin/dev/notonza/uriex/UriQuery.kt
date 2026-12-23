@@ -157,6 +157,11 @@ public class UriQuery private constructor(public val value: String) {
     public fun except(keys: Iterable<String>, matching: QueryKeyMatching = QueryKeyMatching.Raw): UriQuery =
         select(keys, matching, false)
 
+    /**
+     * Snapshots the selectors once. In decoded mode compare key bytes so an unrelated field
+     * can contain invalid UTF-8. Filter the original fields to keep their spelling and order.
+     * [UriQuery.fromPairs] rejects a lone empty valueless field because it would render as zero fields.
+     */
     private fun select(keys: Iterable<String>, matching: QueryKeyMatching, retain: Boolean): UriQuery {
         val snapshot = keys.toSet()
         val decoded = if (matching == QueryKeyMatching.Decoded) snapshot.map(UriBytes::fromUtf8).toSet() else emptySet()
