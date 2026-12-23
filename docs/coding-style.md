@@ -57,6 +57,27 @@ return when {
 }
 ```
 
+## Public API documentation
+
+Write KDoc in English for each public function, including factories, overloads and explicit overrides. Start with the behavior a caller needs to know. Explain what the function accepts, what it returns or changes, and when it can fail. Use `@throws` for meaningful failure conditions and link related operations with KDoc references such as `[append]`.
+
+Give each overload a short Kotlin example that calls it and shows the expected result in a `//` comment. Include the setup needed to understand the example. Choose inputs that show why the operation matters, such as a slash inside one segment, a repeated key, or the difference between `null` and `""`. Check the result against the implementation and tests when the contract changes.
+
+~~~kotlin
+/**
+ * Appends [segment] as one segment of UTF-8 text, escaping slashes and percent signs as data.
+ *
+ * ```kotlin
+ * UriPath.parse("/orders").appendSegment("a/b").value // "/orders/a%2Fb"
+ * ```
+ *
+ * @throws IllegalArgumentException if [segment] is empty or contains an unpaired surrogate.
+ */
+public fun appendSegment(segment: String): UriPath = appendSegment(UriBytes.fromUtf8(segment))
+~~~
+
+Keep KDoc attached to its declaration. Use class-level `@property` entries for compact groups of related getters. Document a property directly when its behavior deserves a separate explanation. Private helpers need an example only when it clarifies a non-obvious rule.
+
 ## Editor support
 
 [.editorconfig](../.editorconfig) supplies indentation, line endings and selected IntelliJ Kotlin settings. The choice of an opening blank line depends on the body. Check that choice and hand-aligned columns in the diff after reformatting. Limit formatting to the intended changes.
