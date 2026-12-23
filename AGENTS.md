@@ -13,6 +13,7 @@ Kotlin UriEx is an independent Kotlin/JVM library exploring immutable URI values
 
 ## Development
 
+- Follow the [Kotlin coding style](docs/coding-style.md). Preserve meaningful blank lines and alignment within related groups.
 - JDK 25 is the minimum runtime and compilation target. Use the checked-in Gradle Wrapper.
 - Check relevant ADRs and tests before changing contracts. Keep implementation, KDoc, tests and examples aligned.
 - Use synthetic inputs for URI behavior probes; no network access is required to inspect URI syntax.
