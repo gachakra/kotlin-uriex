@@ -36,6 +36,28 @@ These entries are based on published source or API inspection, not comprehensive
 | [Ktor Url](https://api.ktor.io/ktor-http/io.ktor.http/-url/index.html) | HTTP-client URL model with Int specifiedPort and interpreted Parameters. Useful as an integration target, not a raw reference model. |
 | [uriparser](https://uriparser.github.io/) | RFC 3986 parser in C; a native binding would add platform/distribution responsibility to a JVM-first package. Potential independent oracle for future differential testing, not a chosen runtime dependency. |
 
+## Automated independent comparison
+
+The owner confirmed the internal parser and a test-only comparison dependency on 2026-12-21. The standalone `org.apache.jena:jena-iri3986:6.4.0` module supplies its own parser, not the Jena core JDK provider. Bytecode dependency inspection (`jdeps -verbose:class`) of this version found no reference to `java.net.URI`.
+
+`JenaComparisonTest` uses `IRI3986.createSyntax` and raw field accessors; scheme-specific warnings do not define the lexical comparison. This differs from comparing fully validated, scheme-specific IRI values. The tests include:
+
+- 9,720 generated authority references combining scheme, user information, host, port, path, query and fragment spellings and presence.
+- 72 generated relative references and 42 IPv6 address cases, including compressed forms and embedded IPv4.
+- Shared malformed inputs, explicit profile differences, known implementation differences and selected reference resolution examples with independently specified expected results.
+
+Further observations from `createSyntax` on this pinned version:
+
+| Input | RFC 3986 / UriEx contract | Jena 6.4.0 |
+| --- | --- | --- |
+| `//[::0DB8:A:0:0123:f:0:1]/` | Valid: one compressed hextet | Rejected |
+| `//[1:2:3:4:5::192.0.2.1]/` | Valid: one compressed hextet before IPv4 | Rejected |
+| `//[1::2::3]` | Invalid: repeated compression | Accepted |
+| `//[::1]suffix` | Invalid: suffix outside the IPv6 brackets | Accepted |
+| `//[::ffff:192.00.2.1]` | Invalid: leading zero in IPv4 decimal octet | Accepted |
+
+The tests do not skip arbitrary disagreements. A changed observation after a dependency update requires review against the RFC; a Jena fix is not an instruction to change UriEx behavior. The Jena dependency is scoped to `testImplementation` only. No RDF framework or Jena classes are required at runtime.
+
 ## Conclusion
 
 Retain a small checked internal parser rather than layering compensating parsers over a runtime dependency. The decision is about the selected scope, not a general ranking of libraries. Re-evaluate if future versions or requirements change.

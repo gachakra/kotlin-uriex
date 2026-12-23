@@ -17,6 +17,10 @@ Rendering and reparsing a construction candidate must recover all seven intended
 
 Use `java.net.URI` for explicit interoperability only where its representation is compatible. Neither its equality nor its decoding, normalization or resolution defines UriEx semantics.
 
+### Independent parser comparison (2026-12-21)
+
+Keep Apache Jena IRI3986 6.4.0 as a pinned test-only dependency. Use its independent parser to compare both spelling and all seven raw fields on shared inputs, and to cross-check selected reference resolutions. Do not delegate production parsing to Jena or treat agreement with it as proof of correctness. RFC 3986 and the HTTP UriEx model remain the sources of the contract. Version-specific differences are explicit regression cases, not a blanket exception for disagreements.
+
 ## Consequences
 
 - No additional runtime dependency or duplicated persistent native object.
