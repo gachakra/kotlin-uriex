@@ -5,6 +5,7 @@ public enum class HttpUriComponent {
     Scheme,
     UserInfo,
     Host,
+    /** The raw port field, not its numeric or effective value. */
     Port,
     Path,
     Query,

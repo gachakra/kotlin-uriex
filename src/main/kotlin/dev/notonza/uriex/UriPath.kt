@@ -70,13 +70,11 @@ public class UriPath private constructor(public val value: String) {
 
     public fun isParentOf(path: UriPath): Boolean = path.parent() == this
     public fun isChildOf(path: UriPath): Boolean = path.isParentOf(this)
+    /** Strict lexical ancestor; a raw prefix must end at a segment boundary. */
     public fun isAncestorOf(path: UriPath): Boolean {
-        var current = path.parent()
-        while (current != null) {
-            if (current == this) return true
-            current = current.parent()
-        }
-        return false
+        if (isEmpty || value.length >= path.value.length) return false
+        if (isRoot) return path.isAbsolute
+        return path.value.startsWith(value) && path.value[value.length] == '/'
     }
     public fun isDescendantOf(path: UriPath): Boolean = path.isAncestorOf(this)
 

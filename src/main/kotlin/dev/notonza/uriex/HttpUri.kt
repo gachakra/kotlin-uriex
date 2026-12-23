@@ -64,7 +64,10 @@ public class HttpUri private constructor(
     public val isHttp:     Boolean get() = scheme.equals("http", ignoreCase = true)
     public val isHttps:    Boolean get() = scheme.equals("https", ignoreCase = true)
 
-    /** Selection preserves raw absence, while an omitted key is unselected. */
+    /**
+     * Selection preserves raw absence, while an omitted key is unselected.
+     * [HttpUriComponent.Port] selects [rawPort], not the numeric [port].
+     */
     public fun component(component: HttpUriComponent): String? = raw.component(component)
 
     public fun components(): Map<HttpUriComponent, String?> =
@@ -118,6 +121,10 @@ public class HttpUri private constructor(
     public fun replaceFromExcept(donor: HttpUri, components: Set<HttpUriComponent>): HttpUri =
         replaceFrom(donor, HttpUriComponent.entries.toSet() - components)
 
+    /**
+     * Transfer present donor fields. Changing the host may retain receiver userinfo and port.
+     * This is structural composition, not a safe cross-origin credential transfer.
+     */
     public fun overlay(donor: HttpUri): HttpUri = overlayOnly(donor, HttpUriComponent.entries.toSet())
 
     public fun overlayOnly(donor: HttpUri, vararg components: HttpUriComponent): HttpUri =
@@ -164,7 +171,11 @@ public class HttpUri private constructor(
         without: Set<UriSlash> = emptySet(),
     ): String = RawUriOperations.represent(raw, with, without)
 
-    /** Explicit HTTP URI normalization, independent of maintained policies. */
+    /**
+     * Explicit HTTP URI normalization, independent of maintained policies.
+     * @throws IllegalArgumentException if the normalized result cannot preserve component roles,
+     * for example when dot removal leaves a hostless path beginning with "//".
+     */
     public fun normalize(): HttpUri = finish(RawUriOperations.normalize(raw), policies)
 
     /** Resolve against this absolute base, retaining the receiver's policies. */
@@ -224,6 +235,7 @@ public class HttpUri private constructor(
 
     override fun equals(other: Any?): Boolean = other is HttpUri && raw == other.raw
     override fun hashCode(): Int = raw.hashCode()
+    /** Full raw URI, including userinfo, query and fragment. Not a redacted logging view. */
     override fun toString(): String = value
 
     public companion object {
