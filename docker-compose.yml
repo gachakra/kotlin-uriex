@@ -1,0 +1,31 @@
+# Use only trusted checkouts. The container can write to the entire
+# checkout, including .git, with the permissions of the configured user.
+# Run host and container builds one at a time in each checkout.
+# They share build/ and .kotlin/.
+#
+# From the repository root, set the owner of generated files for this shell.
+#   export LOCAL_UID="$(id -u)" LOCAL_GID="$(id -g)"
+#   docker compose run --rm gradle
+#   docker compose run --rm gradle test --tests 'dev.notonza.uriex.UriPathTest'
+#
+# If file system watching fails under emulation:
+#   docker compose run --rm gradle --no-watch-fs build
+services:
+  gradle:
+    image: eclipse-temurin:25-jdk-noble
+    working_dir: /workspace
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    volumes:
+      - .:/workspace
+    environment:
+      # The host UID may have no account in the image.
+      HOME: /tmp
+      JAVA_TOOL_OPTIONS: -Duser.home=/tmp
+      # Keep Wrapper downloads and dependencies separate from the host Gradle home.
+      GRADLE_USER_HOME: /workspace/.gradle/docker/user-home
+    entrypoint:
+      - ./gradlew
+      - --no-daemon
+      - --project-cache-dir
+      - .gradle/docker/project
+    command: ["build"]
