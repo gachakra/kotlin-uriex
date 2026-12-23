@@ -9,7 +9,7 @@ Kotlin UriEx is an independent Kotlin/JVM library exploring immutable URI values
 - Prefer standard Kotlin and JVM capabilities where they are sufficient. Do not copy PHP-specific implementation mechanisms without evidence.
 - Preserve input information and immutability; validate construction boundaries explicitly.
 - Keep public APIs small, idiomatic, typed and consistent. Explicitly distinguish construction policies from properties of completed values.
-- Record material decisions in `docs/adr/`. Distinguish proposed design, accepted decisions, implemented functionality and published releases.
+- When a material design question arises, add or update its [ADR](docs/adr/) in the same PR while the context and alternatives are fresh. Mark open proposals as Proposed and preserve earlier decisions when recording a change. Distinguish acceptance, implementation and release.
 
 ## Development
 
