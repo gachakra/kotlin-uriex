@@ -5,7 +5,9 @@ import dev.notonza.uriex.option.UriSlash
 
 /** Operations on checked tuples; callers check resulting roles and retain instance policies. */
 internal object RawUriOperations {
+
     fun normalize(raw: RawComponents): RawComponents {
+
         val scheme = raw.scheme?.lowercase()
         val host = raw.host?.let { RawSyntax.lowerHost(RawSyntax.normalizePercentEncoding(it)) }
         val port = raw.port?.takeIf { it.isNotEmpty() }?.trimStart('0')?.ifEmpty { "0" }
@@ -14,12 +16,14 @@ internal object RawUriOperations {
             "https" -> "443"
             else    -> null
         }
+
         val normalizedPath = RawSyntax.normalizePercentEncoding(raw.path)
         val path = when {
             normalizedPath.isEmpty() && scheme != null -> "/"
-            normalizedPath.startsWith('/') -> removeDots(normalizedPath)
-            else -> normalizedPath
+            normalizedPath.startsWith('/')             -> removeDots(normalizedPath)
+            else                                       -> normalizedPath
         }
+
         return RawComponents(
             scheme   = scheme,
             userInfo = raw.userInfo?.let(RawSyntax::normalizePercentEncoding),

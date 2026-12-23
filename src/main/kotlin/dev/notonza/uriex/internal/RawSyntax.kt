@@ -7,12 +7,15 @@ import java.nio.charset.CodingErrorAction
 import java.io.ByteArrayOutputStream
 
 internal object RawSyntax {
+
     private const val UNRESERVED = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"
     private const val SUB_DELIMS = "!$&'()*+,;="
+
     const val USER_INFO = UNRESERVED + SUB_DELIMS + ":"
-    const val REG_NAME = UNRESERVED + SUB_DELIMS
-    const val PATH = USER_INFO + "@/"
-    const val QUERY = PATH + "?"
+    const val REG_NAME  = UNRESERVED + SUB_DELIMS
+    const val PATH      = USER_INFO + "@/"
+    const val QUERY     = PATH + "?"
+
     private const val HEX = "0123456789ABCDEF"
 
     fun validate(raw: String, allowed: String) {
@@ -35,7 +38,7 @@ internal object RawSyntax {
         in '0'..'9' -> c - '0'
         in 'A'..'F' -> c - 'A' + 10
         in 'a'..'f' -> c - 'a' + 10
-        else -> -1
+        else        -> -1
     }
 
     fun decode(raw: String): ByteArray {

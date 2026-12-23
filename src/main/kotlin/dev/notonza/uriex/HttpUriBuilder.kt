@@ -5,9 +5,10 @@ import dev.notonza.uriex.policy.HttpUriPolicies
 
 /** Mutable assembly only. Validation and policy conversion occur when building an immutable URI. */
 public class HttpUriBuilder internal constructor(
-    private var raw: RawComponents,
+    private var raw:      RawComponents,
     private var settings: HttpUriPolicies,
 ) {
+
     public fun scheme(scheme: String?): HttpUriBuilder = apply {
         raw = raw.copy(scheme = scheme)
     }

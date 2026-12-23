@@ -9,6 +9,7 @@ import kotlin.test.assertFailsWith
 
 /** Compare independent parsers over their common lexical scope, not scheme warnings. */
 class JenaComparisonTest {
+
     private fun jenaParts(iri: IRI3986): RawComponents = RawComponents(
         scheme   = iri.scheme(),
         userInfo = iri.userInfo(),

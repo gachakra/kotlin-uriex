@@ -11,6 +11,7 @@ public data class DecodedQueryField(public val key: UriBytes, public val value: 
 
 /** Ordered URI query, not form encoding or a map. No leading question-mark delimiter is stripped. */
 public class UriQuery private constructor(public val value: String) {
+
     public val isEmpty: Boolean get() = value.isEmpty()
 
     public fun pairs(): List<QueryField> =
@@ -66,6 +67,7 @@ public class UriQuery private constructor(public val value: String) {
     override fun toString(): String = value
 
     public companion object {
+
         public fun parse(raw: String): UriQuery {
             RawSyntax.validate(raw, RawSyntax.QUERY)
             return UriQuery(raw)

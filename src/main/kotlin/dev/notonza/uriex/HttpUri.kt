@@ -18,9 +18,10 @@ import dev.notonza.uriex.policy.WhenRelativePathWithHost
  * Syntax validity does not certify DNS, a reachable destination or authorization.
  */
 public class HttpUri private constructor(
-    private val raw: RawComponents,
+    private val raw:     RawComponents,
     public val policies: HttpUriPolicies,
 ) {
+
     init {
         require(raw.port.isNullOrEmpty() || raw.port.toIntOrNull() != null) {
             "URI port exceeds the supported integer range."
@@ -47,7 +48,7 @@ public class HttpUri private constructor(
         else    -> null
     }
 
-    public val uriPath: UriPath get() = UriPath.parse(path)
+    public val uriPath:  UriPath   get() = UriPath.parse(path)
     public val uriQuery: UriQuery? get() = query?.let(UriQuery::parse)
 
     public val hasScheme:   Boolean get() = scheme != null
@@ -57,8 +58,10 @@ public class HttpUri private constructor(
     public val hasPath:     Boolean get() = path.isNotEmpty()
     public val hasQuery:    Boolean get() = query != null
     public val hasFragment: Boolean get() = fragment != null
-    public val hasLeadingSlash: Boolean get() = path.startsWith('/')
+
+    public val hasLeadingSlash:  Boolean get() = path.startsWith('/')
     public val hasTrailingSlash: Boolean get() = path.endsWith('/')
+
     public val isEmpty:    Boolean get() = raw == RawComponents()
     public val isAbsolute: Boolean get() = hasScheme
     public val isHttp:     Boolean get() = scheme.equals("http", ignoreCase = true)
@@ -93,9 +96,11 @@ public class HttpUri private constructor(
     public fun withScheme(scheme: String?): HttpUri = construct(raw.copy(scheme = scheme), policies)
     public fun withUserInfo(userInfo: String?): HttpUri = construct(raw.copy(userInfo = userInfo), policies)
     public fun withHost(host: String?): HttpUri = construct(raw.copy(host = host), policies)
+
     /** Replace with canonical decimal spelling; null removes the field. */
     public fun withPort(port: Int?): HttpUri = withRawPort(port?.toString())
     public fun withRawPort(port: String?): HttpUri = construct(raw.copy(port = port), policies)
+
     public fun withPath(path: String): HttpUri = construct(raw.copy(path = path), policies)
     public fun withPath(path: UriPath): HttpUri = withPath(path.value)
     public fun withQuery(query: String?): HttpUri = construct(raw.copy(query = query), policies)
@@ -167,7 +172,7 @@ public class HttpUri private constructor(
      * All applicability decisions use the original structure.
      */
     public fun value(
-        with: Set<UriSlash> = emptySet(),
+        with:    Set<UriSlash> = emptySet(),
         without: Set<UriSlash> = emptySet(),
     ): String = RawUriOperations.represent(raw, with, without)
 
@@ -235,20 +240,22 @@ public class HttpUri private constructor(
 
     override fun equals(other: Any?): Boolean = other is HttpUri && raw == other.raw
     override fun hashCode(): Int = raw.hashCode()
+
     /** Full raw URI, including userinfo, query and fragment. Not a redacted logging view. */
     override fun toString(): String = value
 
     public companion object {
+
         public fun parse(raw: String, policies: HttpUriPolicies = HttpUriPolicies()): HttpUri =
             finish(HttpUriParser.parse(raw), policies)
 
         public fun fromComponents(
-            scheme: String? = null,
+            scheme:   String? = null,
             userInfo: String? = null,
-            host: String? = null,
-            rawPort: String? = null,
-            path: String = "",
-            query: String? = null,
+            host:     String? = null,
+            rawPort:  String? = null,
+            path:     String  = "",
+            query:    String? = null,
             fragment: String? = null,
             policies: HttpUriPolicies = HttpUriPolicies(),
         ): HttpUri = construct(RawComponents(scheme, userInfo, host, rawPort, path, query, fragment), policies)
@@ -257,45 +264,47 @@ public class HttpUri private constructor(
             HttpUriBuilder(RawComponents(), policies)
 
         public fun fromComponents(
-            scheme: String? = null,
+            scheme:   String? = null,
             userInfo: String? = null,
-            host: String? = null,
-            rawPort: String? = null,
-            path: UriPath,
-            query: String? = null,
+            host:     String? = null,
+            rawPort:  String? = null,
+            path:     UriPath,
+            query:    String? = null,
             fragment: String? = null,
             policies: HttpUriPolicies = HttpUriPolicies(),
         ): HttpUri = fromComponents(scheme, userInfo, host, rawPort, path.value, query, fragment, policies)
 
         public fun fromComponents(
-            scheme: String? = null,
+            scheme:   String? = null,
             userInfo: String? = null,
-            host: String? = null,
-            rawPort: String? = null,
-            path: String = "",
-            query: UriQuery,
+            host:     String? = null,
+            rawPort:  String? = null,
+            path:     String  = "",
+            query:    UriQuery,
             fragment: String? = null,
             policies: HttpUriPolicies = HttpUriPolicies(),
         ): HttpUri = fromComponents(scheme, userInfo, host, rawPort, path, query.value, fragment, policies)
 
         public fun fromComponents(
-            scheme: String? = null,
+            scheme:   String? = null,
             userInfo: String? = null,
-            host: String? = null,
-            rawPort: String? = null,
-            path: UriPath,
-            query: UriQuery,
+            host:     String? = null,
+            rawPort:  String? = null,
+            path:     UriPath,
+            query:    UriQuery,
             fragment: String? = null,
             policies: HttpUriPolicies = HttpUriPolicies(),
         ): HttpUri = fromComponents(scheme, userInfo, host, rawPort, path.value, query.value, fragment, policies)
 
         internal fun construct(raw: RawComponents, policies: HttpUriPolicies): HttpUri {
+
             val needsRoot = !raw.host.isNullOrEmpty() && raw.path.isNotEmpty() && !raw.path.startsWith('/')
             val candidate = (if (needsRoot) raw.copy(path = "/" + raw.path) else raw).checked()
             val intended = if (!needsRoot) candidate else when (policies.whenRelativePathWithHost) {
-                WhenRelativePathWithHost.Throw -> throw IllegalArgumentException("A host requires an empty or rooted path.")
+                WhenRelativePathWithHost.Throw                    ->
+                    throw IllegalArgumentException("A host requires an empty or rooted path.")
                 WhenRelativePathWithHost.ToAbsolutePreservingDots -> candidate
-                WhenRelativePathWithHost.ToAbsoluteRemovingDots ->
+                WhenRelativePathWithHost.ToAbsoluteRemovingDots   ->
                     candidate.copy(path = UriPath.parse(candidate.path).removeDotSegments().value)
             }
             return finish(intended, policies)

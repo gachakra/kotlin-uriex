@@ -10,6 +10,7 @@ internal data class RawComponents(
     val query:    String? = null,
     val fragment: String? = null,
 ) {
+
     fun render(path: String = this.path, authorityPrefix: Boolean = true): String = buildString {
         scheme?.let { append(it).append(':') }
         host?.let {

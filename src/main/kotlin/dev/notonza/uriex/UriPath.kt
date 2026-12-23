@@ -5,11 +5,13 @@ import dev.notonza.uriex.policy.RepeatedPathSlashes
 
 /** An immutable standalone raw URI path, independent of its enclosing reference. */
 public class UriPath private constructor(public val value: String) {
-    public val isEmpty: Boolean get() = value.isEmpty()
-    public val isRoot: Boolean get() = value == "/"
+
+    public val isEmpty:    Boolean get() = value.isEmpty()
+    public val isRoot:     Boolean get() = value == "/"
     public val isAbsolute: Boolean get() = value.startsWith('/')
     public val isRelative: Boolean get() = !isEmpty && !isAbsolute
-    public val hasLeadingSlash: Boolean get() = isAbsolute
+
+    public val hasLeadingSlash:  Boolean get() = isAbsolute
     public val hasTrailingSlash: Boolean get() = value.endsWith('/')
 
     /** Excludes the root delimiter; preserves every remaining empty segment. */
@@ -44,6 +46,7 @@ public class UriPath private constructor(public val value: String) {
     public fun removeDotSegments(): UriPath {
         if (isEmpty) return this
         require(isAbsolute) { "Dot segment removal requires a rooted URI path." }
+
         val parts = segments()
         val output = mutableListOf<String>()
         for ((index, part) in parts.withIndex()) {
@@ -62,20 +65,22 @@ public class UriPath private constructor(public val value: String) {
         if (isEmpty || isRoot) return null
         val boundary = value.lastIndexOf('/')
         return when {
-            boundary < 0 -> null
+            boundary < 0  -> null
             boundary == 0 -> parse("/")
-            else -> parse(value.substring(0, boundary))
+            else          -> parse(value.substring(0, boundary))
         }
     }
 
     public fun isParentOf(path: UriPath): Boolean = path.parent() == this
     public fun isChildOf(path: UriPath): Boolean = path.isParentOf(this)
+
     /** Strict lexical ancestor; a raw prefix must end at a segment boundary. */
     public fun isAncestorOf(path: UriPath): Boolean {
         if (isEmpty || value.length >= path.value.length) return false
         if (isRoot) return path.isAbsolute
         return path.value.startsWith(value) && path.value[value.length] == '/'
     }
+
     public fun isDescendantOf(path: UriPath): Boolean = path.isAncestorOf(this)
 
     override fun equals(other: Any?): Boolean = other is UriPath && value == other.value
@@ -83,6 +88,7 @@ public class UriPath private constructor(public val value: String) {
     override fun toString(): String = value
 
     public companion object {
+
         public fun parse(
             raw: String,
             slashes: RepeatedPathSlashes = RepeatedPathSlashes.Preserve,
@@ -107,10 +113,10 @@ public class UriPath private constructor(public val value: String) {
         }
 
         private fun join(left: String, right: String): String = when {
-            left.isEmpty() || right.isEmpty() -> left + right
+            left.isEmpty() || right.isEmpty()           -> left + right
             left.endsWith('/') && right.startsWith('/') -> left + right.drop(1)
             left.endsWith('/') || right.startsWith('/') -> left + right
-            else -> "$left/$right"
+            else                                        -> "$left/$right"
         }
     }
 }

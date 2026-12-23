@@ -6,6 +6,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 
 class HttpUriParserTest {
+
     @Test
     fun exactComponentsAndPresence() {
         assertEquals(

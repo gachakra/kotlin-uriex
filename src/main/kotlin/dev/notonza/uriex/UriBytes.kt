@@ -4,6 +4,7 @@ import dev.notonza.uriex.internal.RawSyntax
 
 /** Immutable URI octets. A UTF-8 interpretation is explicit and rejects malformed text. */
 public class UriBytes private constructor(private val bytes: ByteArray) {
+
     public val size: Int get() = bytes.size
 
     public fun toByteArray(): ByteArray = bytes.copyOf()

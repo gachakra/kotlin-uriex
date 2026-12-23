@@ -5,7 +5,9 @@ package dev.notonza.uriex.internal
  * This is lexical validation, not DNS, IRI/IDNA conversion, or network authorization.
  */
 internal object HttpUriParser {
+
     fun parse(raw: String): RawComponents {
+
         val hash = raw.indexOf('#')
         val beforeFragment = if (hash < 0) raw else raw.substring(0, hash)
         val fragment = if (hash < 0) null else raw.substring(hash + 1)
