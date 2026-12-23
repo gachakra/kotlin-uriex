@@ -65,3 +65,16 @@ val display = HttpUri.parse("//example.com/orders///?")
 ~~~
 
 Resolution selects and merges raw components according to RFC 3986, then applies the receiver's policies. Normalization explicitly changes spelling. Representation returns text only and may not be an equivalent URI. None changes the receiver.
+
+## Ports
+
+~~~kotlin
+val uri = HttpUri.parse("https://example.com:00443")
+uri.rawPort       // "00443"
+uri.port          // 443
+uri.effectivePort // 443
+uri.withPort(8443)
+uri.withRawPort("08443")
+~~~
+
+Numeric ports use nonnegative Int values, not the 16-bit transport range. An absent or empty field has no explicit numeric value. Only an explicit HTTP(S) scheme supplies an effective default. Out-of-range numeric input is rejected; raw zero padding is retained where the integer value fits.

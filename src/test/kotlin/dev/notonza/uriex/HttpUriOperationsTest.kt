@@ -26,7 +26,7 @@ class HttpUriOperationsTest {
             "http://example.com:" to "http://example.com/",
             "https://example.com:000" to "https://example.com:0/",
             "//example.com:00443" to "//example.com:443",
-            "//example.com:00099999999999999999999999" to "//example.com:99999999999999999999999",
+            "//example.com:0000000000000002147483647" to "//example.com:2147483647",
             "//[2001:0DB8::1]/" to "//[2001:0db8::1]/",
             "/a//../b" to "/a/b",
             "a/../b" to "a/../b",
