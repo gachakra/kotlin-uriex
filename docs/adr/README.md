@@ -8,3 +8,5 @@
 | [0004](0004-http-uri-construction-and-composition.md) | HTTP URI construction and composition | Proposed |
 | [0005](0005-separate-normalization-resolution-and-representation.md) | Separate normalization, resolution and representation | Proposed |
 | [0006](0006-distinguish-raw-numeric-and-effective-port.md) | Distinguish raw, explicit numeric and effective port | Accepted |
+| [0007](0007-component-selection-and-storage.md) | Component selection and storage | Proposed |
+| [0008](0008-composition-entry-names.md) | Naming HTTP URI composition entries | Accepted |

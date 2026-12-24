@@ -4,6 +4,7 @@ import dev.notonza.uriex.option.QueryKeyMatching
 import kotlin.test.*
 
 class UriQueryTest {
+
     @Test fun `ordered raw fields retain duplicates null and empty`() {
         val q = UriQuery.parse("a=1&%61=%2F&a&flag&empty=&&=v&x=a=b&")
         assertEquals(listOf("1", null), q.values("a"))

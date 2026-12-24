@@ -15,6 +15,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class HttpUriTest {
+
     @Test
     fun rawValueAndPresence() {
         val uri = HttpUri.parse("HTTPS://Reader@Example.COM:00443/Orders?flag#")

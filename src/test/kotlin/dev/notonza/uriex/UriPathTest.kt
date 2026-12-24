@@ -4,6 +4,7 @@ import dev.notonza.uriex.policy.RepeatedPathSlashes
 import kotlin.test.*
 
 class UriPathTest {
+
     @Test fun `preserve path form and segment spelling`() {
         for ((raw, expected) in mapOf(
             "" to emptyList(), "/" to listOf(""), "//" to listOf("", ""),

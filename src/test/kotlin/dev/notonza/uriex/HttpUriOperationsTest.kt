@@ -13,6 +13,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class HttpUriOperationsTest {
+
     @Test
     fun normalizationPreservesRolesAndIsExplicit() {
         val raw = "HTTPS://Rea%64er@EX%41MPLE.COM:00443/a/../%7euser/%2f?x=%7e&x=%ff#%41"

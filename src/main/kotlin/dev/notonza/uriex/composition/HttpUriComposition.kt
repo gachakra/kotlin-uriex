@@ -3,7 +3,16 @@ package dev.notonza.uriex.composition
 import dev.notonza.uriex.component.HttpUriComponent
 import dev.notonza.uriex.component.HttpUriComponent as C
 
-/** Closed vocabulary of named structural projections (not arbitrary selections). */
+/**
+ * Names the supported projections of an HTTP URI. Each entry selects raw component roles.
+ * [Origin] includes the scheme, host and raw port, while [Authority] includes
+ * user information, host and raw port. The enclosing URI checks whether the projection is valid.
+ *
+ * Underscores separate components or component groups.
+ * For example, [Path_Query] combines Path and Query,
+ * while [WithoutQuery] expresses a single concept.
+ */
+@Suppress("EnumEntryName") // IntelliJ does it too.
 public enum class HttpUriComposition(vararg selected: HttpUriComponent) {
     Full                 (*C.entries.toTypedArray()),
     Origin               (C.Scheme, C.Host, C.Port),
@@ -22,8 +31,9 @@ public enum class HttpUriComposition(vararg selected: HttpUriComponent) {
     WithoutQuery         (C.Scheme, C.UserInfo, C.Host, C.Port, C.Path, C.Fragment),
     WithoutFragment      (C.Scheme, C.UserInfo, C.Host, C.Port, C.Path, C.Query);
 
+    /** Stores membership once per entry. The public getter keeps this set private. */
     private val selection = selected.toSet()
 
-    /** A snapshot; modifying a Java view cannot change this composition. */
+    /** Returns a snapshot so mutating a Java view cannot change future projections. */
     public val components: Set<HttpUriComponent> get() = selection.toSet()
 }

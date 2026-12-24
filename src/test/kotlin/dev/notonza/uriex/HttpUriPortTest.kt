@@ -8,6 +8,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class HttpUriPortTest {
+
     @Test
     fun distinguishRawExplicitAndEffectivePort() {
         data class Example(val input: String, val raw: String?, val numeric: Int?, val effective: Int?)
