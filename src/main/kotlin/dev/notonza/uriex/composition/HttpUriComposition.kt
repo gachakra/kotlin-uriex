@@ -5,9 +5,14 @@ import dev.notonza.uriex.component.HttpUriComponent as C
 
 /**
  * Names the supported projections of an HTTP URI. Each entry selects raw component roles.
- * For example, [Origin] includes the scheme, host and raw port, while [Authority] includes
+ * [Origin] includes the scheme, host and raw port, while [Authority] includes
  * user information, host and raw port. The enclosing URI checks whether the projection is valid.
+ *
+ * Underscores separate components or component groups.
+ * For example, [Path_Query] combines Path and Query,
+ * while [WithoutQuery] expresses a single concept.
  */
+@Suppress("EnumEntryName") // IntelliJ does it too.
 public enum class HttpUriComposition(vararg selected: HttpUriComponent) {
     Full                 (*C.entries.toTypedArray()),
     Origin               (C.Scheme, C.Host, C.Port),
